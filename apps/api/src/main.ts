@@ -1,3 +1,8 @@
+try {
+  process.loadEnvFile();
+} catch {
+  // Hosted environments provide variables directly.
+}
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 

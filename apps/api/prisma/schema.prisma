@@ -1,12 +1,30 @@
-generator client { provider = "prisma-client-js" }
+generator client {
+  provider = "prisma-client-js"
+}
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-enum Role { ADMIN MANAGER REVIEWER STAFF }
-enum DocType { INVOICE RECEIPT PURCHASE_ORDER }
-enum Status { UPLOADED PROCESSING NEEDS_REVIEW APPROVED REJECTED FAILED }
+enum Role {
+  ADMIN
+  MANAGER
+  REVIEWER
+  STAFF
+}
+enum DocType {
+  INVOICE
+  RECEIPT
+  PURCHASE_ORDER
+}
+enum Status {
+  UPLOADED
+  PROCESSING
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+  FAILED
+}
 
 model Organization {
   id        String     @id @default(cuid())

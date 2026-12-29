@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  REVIEWER
+  STAFF
+}
+enum DocType {
+  INVOICE
+  RECEIPT
+  PURCHASE_ORDER
+}
+enum Status {
+  UPLOADED
+  PROCESSING
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+  FAILED
+}
+
+model Organization {
+  id        String     @id @default(cuid())
+  name      String
+  users     User[]
+  documents Document[]
+}
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  passwordHash   String
+  role           Role         @default(STAFF)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  uploads        Document[]
+}
+model Document {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  uploadedById   String
+  uploadedBy     User            @relation(fields: [uploadedById], references: [id])
+  fileName       String
+  storageKey     String
+  fileHash       String
+  type           DocType?
+  status         Status          @default(UPLOADED)
+  extractedText  String?
+  error          String?
+  createdAt      DateTime        @default(now())
+  extractions    Extraction[]
+  verified       VerifiedRecord?
+  @@index([organizationId, status])
+  @@index([fileHash])
+}
+/// Raw AI output. Never updated.
+model Extraction {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id])
+  data       Json
+  model      String
+  createdAt  DateTime @default(now())
+}
+/// Human-approved data only.
+model VerifiedRecord {
+  id           String   @id @default(cuid())
+  documentId   String   @unique
+  document     Document @relation(fields: [documentId], references: [id])
+  data         Json
+  approvedById String
+  approvedAt   DateTime @default(now())
+}
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  documentId String?
+  action     String
+  details    Json?
+  createdAt  DateTime @default(now())
+}
