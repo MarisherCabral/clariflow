@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@theme {
+  --color-navy: #172C45;
+  --color-slate-blue: #294B68;
+  --color-lime: #B9DC69;
+  --color-sage: #EAF0E5;
+  --color-soft: #F8FAF7;
+}
+body { background: var(--color-soft); color: var(--color-navy); }
